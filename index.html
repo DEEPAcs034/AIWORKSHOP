@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏥 Clinical Documentation AI Assistant</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #0066cc;
+            --primary-dark-blue: #004999;
+            --accent-green: #10b981;
+            --light-gray: #f3f4f6;
+            --border-gray: #e5e7eb;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --white: #ffffff;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--light-gray);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background: linear-gradient(135deg, #0066cc 0%, #004999 100%);
+            color: var(--white);
+            padding: 3rem 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 400px;
+            height: 400px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+        }
+
+        header::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+        }
+
+        .header-content {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+            line-height: 1.6;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Search Bar */
+        .search-section {
+            margin: 2rem 0;
+            text-align: center;
+        }
+
+        .search-bar {
+            width: 100%;
+            max-width: 500px;
+            padding: 12px 18px;
+            font-size: 1rem;
+            border: 2px solid var(--border-gray);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .search-bar:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        /* Cards Grid */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: var(--shadow);
+            border: 2px solid transparent;
+            position: relative;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary-blue), var(--accent-green));
+            transform: scaleX(0);
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-lg);
+            border-color: var(--primary-blue);
+        }
+
+        .card:hover::before {
+            transform: scaleX(1);
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #f3f4f6, #e5e7eb);
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-gray);
+        }
+
+        .card-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .card-category {
+            display: inline-block;
+            background: var(--primary-blue);
+            color: var(--white);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+        }
+
+        .card-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-body {
+            padding: 1.5rem;
+        }
+
+        .card-preview {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-gray);
+        }
+
+        .view-btn {
+            background: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .view-btn:hover {
+            background: var(--primary-dark-blue);
+            transform: translateX(3px);
+        }
+
+        .patient-id {
+            font-size: 0.85rem;
+            color: var(--text-light);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-content {
+            background: var(--white);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideUp 0.3s ease;
+            position: relative;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, #0066cc 0%, #004999 100%);
+            color: var(--white);
+            padding: 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .modal-header h2 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            margin: 0;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: var(--white);
+            font-size: 2rem;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+
+        .close-btn:hover {
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 2rem;
+        }
+
+        .modal-section {
+            margin-bottom: 2rem;
+        }
+
+        .modal-section h3 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--primary-blue);
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--border-gray);
+            padding-bottom: 0.5rem;
+        }
+
+        .modal-section p {
+            color: var(--text-light);
+            line-height: 1.8;
+            margin-bottom: 0.75rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-light);
+        }
+
+        .empty-state h3 {
+            font-family: 'Poppins', sans-serif;
+            color: var(--text-dark);
+            margin-bottom: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+
+            header p {
+                font-size: 1rem;
+            }
+
+            .cards-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .modal-content {
+                width: 95%;
+                max-height: 90vh;
+            }
+
+            .modal-header {
+                padding: 1.5rem;
+            }
+
+            .modal-header h2 {
+                font-size: 1.5rem;
+            }
+
+            .modal-body {
+                padding: 1.5rem;
+            }
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 2px solid var(--border-gray);
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            padding: 1rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+            margin-bottom: -2px;
+        }
+
+        .tab-btn.active {
+            color: var(--primary-blue);
+            border-bottom-color: var(--primary-blue);
+        }
+
+        .tab-btn:hover {
+            color: var(--primary-blue);
+        }
+
+        /* Form Section */
+        .form-section {
+            display: none;
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .form-section.show {
+            display: block;
+        }
+
+        .form-title {
+            font-family: 'Poppins', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 1.5rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            padding: 0.75rem;
+            border: 2px solid var(--border-gray);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-family: inherit;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .form-buttons {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-submit {
+            background: var(--primary-blue);
+            color: var(--white);
+            padding: 0.75rem 2rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-submit:hover {
+            background: var(--primary-dark-blue);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-reset {
+            background: var(--light-gray);
+            color: var(--text-dark);
+            padding: 0.75rem 2rem;
+            border: 2px solid var(--border-gray);
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-reset:hover {
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+        }
+
+        .success-message {
+            background: #dcfce7;
+            color: #166534;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            display: none;
+            border-left: 4px solid var(--accent-green);
+        }
+
+        .success-message.show {
+            display: block;
+        }
+
+        /* Dashboard Section */
+        .dashboard-section {
+            display: block;
+        }
+
+        .dashboard-section.hidden {
+            display: none;
+        }
+
+        /* Accessibility */
+        button:focus {
+            outline: 2px solid var(--primary-blue);
+            outline-offset: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="header-content">
+            <h1>🏥 Clinical Documentation AI Assistant</h1>
+            <p>Powered by LLMs to generate accurate medical notes, discharge summaries, and EHR documentation in seconds. Explore interactive healthcare documentation examples.</p>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Navigation Tabs -->
+        <div class="nav-tabs">
+            <button class="tab-btn active" onclick="switchTab('dashboard')">📊 Dashboard</button>
+            <button class="tab-btn" onclick="switchTab('addPatient')">➕ Add Patient</button>
+        </div>
+
+        <!-- Dashboard Section -->
+        <div id="dashboard" class="dashboard-section">
+            <!-- Search Section -->
+            <div class="search-section">
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    class="search-bar" 
+                    placeholder="🔍 Search by specialty, patient ID, or condition..."
+                    aria-label="Search documentation records"
+                >
+            </div>
+
+            <!-- Cards Grid -->
+            <div class="cards-grid" id="cardsGrid">
+                <!-- Cards will be generated by JavaScript -->
+            </div>
+
+            <!-- Empty State -->
+            <div class="empty-state" id="emptyState" style="display: none;">
+                <h3>No results found</h3>
+                <p>Try adjusting your search terms to find what you're looking for.</p>
+            </div>
+        </div>
+
+        <!-- Add Patient Section -->
+        <div id="addPatient" class="form-section">
+            <h2 class="form-title">Add Patient Documentation</h2>
+            
+            <div class="success-message" id="successMessage">
+                ✓ Patient record added successfully! Switch to Dashboard to view.
+            </div>
+
+            <form id="patientForm" onsubmit="handleAddPatient(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="patientName">Patient Name *</label>
+                        <input type="text" id="patientName" placeholder="e.g., John Davis" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="patientAge">Age *</label>
+                        <input type="number" id="patientAge" placeholder="e.g., 58" min="0" max="150" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="patientMRN">Medical Record Number (MRN) *</label>
+                        <input type="text" id="patientMRN" placeholder="e.g., 2847569" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="specialty">Medical Specialty *</label>
+                        <select id="specialty" required>
+                            <option value="">Select Specialty</option>
+                            <option value="Cardiology">❤️ Cardiology</option>
+                            <option value="Neurology">🧠 Neurology</option>
+                            <option value="General Medicine">⚕️ General Medicine</option>
+                            <option value="Pediatrics">👶 Pediatrics</option>
+                            <option value="Orthopedics">🦴 Orthopedics</option>
+                            <option value="Dermatology">🩹 Dermatology</option>
+                            <option value="Psychiatry">🧘 Psychiatry</option>
+                            <option value="Emergency">🚨 Emergency</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="patientGender">Gender *</label>
+                        <select id="patientGender" required>
+                            <option value="">Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="documentTitle">Documentation Title *</label>
+                        <input type="text" id="documentTitle" placeholder="e.g., Patient Visit Summary - Chest Pain" required>
+                    </div>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="documentPreview">Brief Summary *</label>
+                    <textarea id="documentPreview" placeholder="e.g., ECG analysis and cardiac enzyme assessment for acute chest pain evaluation..." required></textarea>
+                </div>
+
+                <div class="form-group" style="margin-bottom: 1.5rem;">
+                    <label for="detailedNotes">Detailed Clinical Notes *</label>
+                    <textarea id="detailedNotes" placeholder="Enter comprehensive patient examination, assessment, and treatment plan..." required></textarea>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn-submit">💾 Save Patient Record</button>
+                    <button type="reset" class="btn-reset">🔄 Clear Form</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div>
+                    <div id="modalCategory" style="font-size: 0.9rem; opacity: 0.9; margin-bottom: 0.5rem;"></div>
+                    <h2 id="modalTitle"></h2>
+                </div>
+                <button class="close-btn" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content will be generated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dummy Healthcare Data
+        const defaultMedicalRecords = [
+            {
+                id: 'CARDIO-2024-001',
+                specialty: 'Cardiology',
+                icon: '❤️',
+                title: 'Patient Visit Summary - Chest Pain',
+                preview: 'ECG analysis and cardiac enzyme assessment for acute chest pain evaluation...',
+                fullContent: {
+                    patientInfo: 'Patient: John Davis | Age: 58 | Sex: Male | MRN: 2847569',
+                    chiefComplaint: 'Patient presents with acute chest pain radiating to left arm and jaw, accompanied by shortness of breath. Onset occurred 2 hours ago during physical activity.',
+                    examination: `PHYSICAL EXAMINATION:
+- Vital Signs: BP 142/88 mmHg, HR 98 bpm, RR 18, Temp 98.6°F, O2 Sat 97% on room air
+- General: Anxious, diaphoretic patient in mild distress
+- Cardiovascular: Regular rate and rhythm, no murmurs
+- Lungs: Clear bilateral breath sounds`,
+                    assessment: `PRELIMINARY ASSESSMENT:
+- Acute Coronary Syndrome (ACS) suspected
+- Unstable Angina vs. Non-STEMI
+- Hypertension
+- Hyperlipidemia`,
+                    plan: `CLINICAL PLAN:
+- Admitted to CCU for continuous cardiac monitoring
+- Serial ECGs and troponin levels
+- Aspirin 325mg, Clopidogrel 600mg loading dose
+- Atorvastatin 80mg daily
+- Referral to Cardiology for Cardiac Catheterization`
+                }
+            },
+            {
+                id: 'NEURO-2024-008',
+                specialty: 'Neurology',
+                icon: '🧠',
+                title: 'Discharge Summary - Acute Ischemic Stroke',
+                preview: 'Comprehensive stroke evaluation with imaging and thrombolytic therapy details...',
+                fullContent: {
+                    patientInfo: 'Patient: Margaret Wilson | Age: 72 | Sex: Female | MRN: 5034821',
+                    admission: `ADMISSION DIAGNOSIS:
+Acute ischemic stroke in the right middle cerebral artery (MCA) distribution.
+Patient presented to ED with sudden onset left-sided weakness and speech difficulty.`,
+                    imaging: `IMAGING FINDINGS:
+- CT Head (Non-contrast): No acute hemorrhage
+- MRI Brain with DWI: Acute infarction in right MCA territory, approximately 4.2 cm
+- CTA Head/Neck: No significant stenosis`,
+                    treatment: `TREATMENT PROVIDED:
+- rTPA (Alteplase) 0.9 mg/kg IV administered within 3-hour window
+- Aspirin 325 mg daily initiated post-thrombolysis
+- Physiotherapy and speech therapy consulted`,
+                    discharge: `DISCHARGE MEDICATIONS:
+- Aspirin 325 mg daily
+- Atorvastatin 80 mg daily
+- Metoprolol 50 mg twice daily
+- Follow-up with Neurology in 1 week`
+                }
+            },
+            {
+                id: 'GENMEDS-2024-015',
+                specialty: 'General Medicine',
+                icon: '⚕️',
+                title: 'EHR Conversion - Doctor-Patient Conversation',
+                preview: 'Automated conversion of clinical conversation into structured EHR documentation...',
+                fullContent: {
+                    patientInfo: 'Patient: Robert Martinez | Age: 45 | Sex: Male | MRN: 7192845',
+                    chiefComplaint: `Chief Complaint: "I've been having persistent cough and fever for a week"`,
+                    historyOfPresentIllness: `HPI: 
+Patient reports a dry, persistent cough that started 7 days ago, initially non-productive. Over the last 3 days, cough has become productive with clear sputum. Associated with low-grade fever (99.5-101.2°F). Denies chest pain, dyspnea, or hemoptysis. Denies recent travel or sick contacts. Works in office environment.`,
+                    reviewOfSystems: `ROS:
+- General: Fatigue, malaise
+- Respiratory: Cough, denies dyspnea
+- GI: No nausea, vomiting, or diarrhea
+- Neuro: No headache or myalgias`,
+                    assessment: `ASSESSMENT:
+1. Acute viral respiratory infection (likely influenza or upper respiratory infection)
+2. Fever of unknown origin (low-grade)`,
+                    plan: `PLAN:
+1. Supportive care: Rest, hydration, acetaminophen 500mg q6h PRN
+2. Influenza rapid testing
+3. CXR if symptoms persist > 10 days
+4. Follow-up in 3-5 days or sooner if worsening
+5. Work restrictions: Recommend WFH for 3 days`
+                }
+            },
+            {
+                id: 'PEDS-2024-042',
+                specialty: 'Pediatrics',
+                icon: '👶',
+                title: 'Vaccination Record - Immunization Update',
+                preview: 'Complete pediatric vaccination history with immunization status tracking...',
+                fullContent: {
+                    patientInfo: 'Patient: Emma Thompson | Age: 3 years | Sex: Female | DOB: 04/15/2021 | MRN: 3847562',
+                    vaccinationHistory: `IMMUNIZATION RECORD (Up-to-date):
+Age 0-2 months:
+  ✓ Hepatitis B (Birth)
+  ✓ DTaP (Diphtheria, Tetanus, Pertussis) #1
+  ✓ IPV (Polio) #1
+  ✓ Rotavirus #1
+
+Age 4 months:
+  ✓ DTaP #2
+  ✓ IPV #2
+  ✓ Rotavirus #2
+  ✓ Pneumococcal (PCV13) #1-2
+
+Age 6 months:
+  ✓ Hepatitis B #2
+  ✓ DTaP #3
+  ✓ IPV #3
+  ✓ Rotavirus #3
+  ✓ Pneumococcal (PCV13) #3
+
+Age 12-15 months:
+  ✓ Measles, Mumps, Rubella (MMR) #1
+  ✓ Varicella #1
+  ✓ Pneumococcal (PCV13) #4
+  ✓ Hepatitis A #1
+
+Age 18-24 months:
+  ✓ DTaP #4
+  ✓ Hepatitis A #2
+
+Age 4-6 years:
+  Pending: DTaP #5, IPV #4`,
+                    nextAppointment: `NEXT SCHEDULED APPOINTMENT:
+Date: 07/15/2024 for IPV #4 and DTaP #5 boosters`,
+                    notes: `NOTES:
+All age-appropriate vaccinations completed on schedule. No adverse reactions reported. Patient tolerating vaccines well. Parents counseled on vaccination schedule and importance of immunization.`
+                }
+            },
+            {
+                id: 'CARDIO-2024-009',
+                specialty: 'Cardiology',
+                icon: '❤️',
+                title: 'Patient Visit Summary - Hypertension Management',
+                preview: 'Blood pressure control assessment and medication adjustment review...',
+                fullContent: {
+                    patientInfo: 'Patient: Sandra Lee | Age: 65 | Sex: Female | MRN: 4928371',
+                    chiefComplaint: 'Follow-up visit for hypertension management and medication review.',
+                    vitalSigns: `VITAL SIGNS:
+- BP: 158/92 mmHg (Right arm, sitting)
+- BP: 155/90 mmHg (Left arm, sitting)
+- HR: 72 bpm, regular
+- RR: 16
+- Weight: 72 kg (BMI: 28.5)`,
+                    assessment: `ASSESSMENT:
+- Stage 2 Hypertension (inadequately controlled on current regimen)
+- Obesity (BMI >25)
+- Family history of CAD`,
+                    medicationAdjustment: `MEDICATION CHANGES:
+- Increase Lisinopril from 10mg to 20mg daily
+- Add Amlodipine 5mg daily
+- Continue Hydrochlorothiazide 25mg daily
+- Continue Atorvastatin 20mg daily`,
+                    counseling: `PATIENT COUNSELING:
+- Low sodium diet (<2g/day)
+- Regular exercise 30 min/day, 5 days/week
+- Weight reduction target: 5-10% over 6 months
+- Stress management and relaxation techniques`
+                }
+            },
+            {
+                id: 'GENMEDS-2024-022',
+                specialty: 'General Medicine',
+                icon: '⚕️',
+                title: 'Follow-up Visit - Diabetes Management',
+                preview: 'Blood glucose control assessment and medication optimization...',
+                fullContent: {
+                    patientInfo: 'Patient: Charles Anderson | Age: 58 | Sex: Male | MRN: 6473829',
+                    chiefComplaint: 'Routine diabetes follow-up and medication review.',
+                    labResults: `RECENT LAB RESULTS:
+- HbA1c: 7.8% (Target: <7%)
+- Fasting Glucose: 142 mg/dL (Normal: <100 mg/dL)
+- Total Cholesterol: 185 mg/dL
+- LDL: 98 mg/dL
+- HDL: 42 mg/dL
+- Triglycerides: 156 mg/dL`,
+                    currentMedications: `CURRENT MEDICATIONS:
+- Metformin 1000mg twice daily
+- Glipizide 5mg twice daily
+- Lisinopril 10mg daily
+- Atorvastatin 20mg daily`,
+                    plan: `TREATMENT PLAN:
+1. Increase Metformin to 1500mg twice daily
+2. Add Sitagliptin 100mg daily
+3. Continue other medications
+4. Refer to dietitian for MNT (Medical Nutrition Therapy)
+5. Encourage daily walking 30-45 minutes
+6. Recheck HbA1c in 3 months
+7. Annual comprehensive metabolic panel and lipid panel`,
+                    goals: `PATIENT GOALS:
+- Achieve HbA1c <7% in 3 months
+- Weight reduction of 10 lbs
+- Regular blood glucose monitoring 3-4 times daily`
+                }
+            }
+        ];
+
+        let medicalRecords = [];
+
+        // Initialize app
+        function init() {
+            loadRecordsFromStorage();
+            if (medicalRecords.length === 0) {
+                medicalRecords = JSON.parse(JSON.stringify(defaultMedicalRecords));
+            }
+            renderCards(medicalRecords);
+            setupSearch();
+        }
+
+        // Load records from localStorage
+        function loadRecordsFromStorage() {
+            const stored = localStorage.getItem('medicalRecords');
+            if (stored) {
+                medicalRecords = JSON.parse(stored);
+            }
+        }
+
+        // Save records to localStorage
+        function saveRecordsToStorage() {
+            localStorage.setItem('medicalRecords', JSON.stringify(medicalRecords));
+        }
+
+        // Switch tabs
+        function switchTab(tab) {
+            const dashboard = document.getElementById('dashboard');
+            const addPatient = document.getElementById('addPatient');
+            const tabs = document.querySelectorAll('.tab-btn');
+
+            tabs.forEach(t => t.classList.remove('active'));
+
+            if (tab === 'dashboard') {
+                dashboard.classList.remove('hidden');
+                addPatient.classList.remove('show');
+                tabs[0].classList.add('active');
+            } else {
+                dashboard.classList.add('hidden');
+                addPatient.classList.add('show');
+                tabs[1].classList.add('active');
+                document.getElementById('successMessage').classList.remove('show');
+            }
+        }
+
+        // Handle add patient form submission
+        function handleAddPatient(event) {
+            event.preventDefault();
+
+            const patientName = document.getElementById('patientName').value.trim();
+            const patientAge = parseInt(document.getElementById('patientAge').value);
+            const patientMRN = document.getElementById('patientMRN').value.trim();
+            const specialty = document.getElementById('specialty').value;
+            const patientGender = document.getElementById('patientGender').value;
+            const documentTitle = document.getElementById('documentTitle').value.trim();
+            const documentPreview = document.getElementById('documentPreview').value.trim();
+            const detailedNotes = document.getElementById('detailedNotes').value.trim();
+
+            // Get specialty icon
+            const specialtyIcons = {
+                'Cardiology': '❤️',
+                'Neurology': '🧠',
+                'General Medicine': '⚕️',
+                'Pediatrics': '👶',
+                'Orthopedics': '🦴',
+                'Dermatology': '🩹',
+                'Psychiatry': '🧘',
+                'Emergency': '🚨'
+            };
+
+            const icon = specialtyIcons[specialty] || '📋';
+
+            // Create new record
+            const newRecord = {
+                id: `${specialty.toUpperCase().substring(0, 4)}-${new Date().getFullYear()}-${String(medicalRecords.length + 1).padStart(3, '0')}`,
+                specialty: specialty,
+                icon: icon,
+                title: documentTitle,
+                preview: documentPreview,
+                fullContent: {
+                    patientInfo: `Patient: ${patientName} | Age: ${patientAge} | Sex: ${patientGender} | MRN: ${patientMRN}`,
+                    clinicalNotes: detailedNotes
+                }
+            };
+
+            // Add to array
+            medicalRecords.unshift(newRecord);
+            saveRecordsToStorage();
+
+            // Show success message
+            const successMsg = document.getElementById('successMessage');
+            successMsg.classList.add('show');
+            setTimeout(() => {
+                successMsg.classList.remove('show');
+            }, 3000);
+
+            // Reset form
+            event.target.reset();
+
+            // Update dashboard
+            renderCards(medicalRecords);
+        }
+
+        // Render cards
+        function renderCards(records) {
+            const cardsGrid = document.getElementById('cardsGrid');
+            const emptyState = document.getElementById('emptyState');
+
+            if (records.length === 0) {
+                cardsGrid.style.display = 'none';
+                emptyState.style.display = 'block';
+                return;
+            }
+
+            cardsGrid.style.display = 'grid';
+            emptyState.style.display = 'none';
+            cardsGrid.innerHTML = records.map((record, index) => `
+                <div class="card" onclick="openModal(${index})">
+                    <div class="card-header">
+                        <div class="card-icon">${record.icon}</div>
+                        <span class="card-category">${record.specialty}</span>
+                        <h3 class="card-title">${record.title}</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-preview">${record.preview}</p>
+                        <div class="card-footer">
+                            <button class="view-btn" onclick="event.stopPropagation();">View Details</button>
+                            <span class="patient-id">${record.id}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Setup search
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            searchInput.addEventListener('input', (e) => {
+                const query = e.target.value.toLowerCase();
+                const filtered = medicalRecords.filter(record => 
+                    record.specialty.toLowerCase().includes(query) ||
+                    record.title.toLowerCase().includes(query) ||
+                    record.id.toLowerCase().includes(query) ||
+                    record.preview.toLowerCase().includes(query)
+                );
+                renderCards(filtered);
+            });
+        }
+
+        // Open modal
+        function openModal(index) {
+            const record = medicalRecords[index];
+            const modal = document.getElementById('modal');
+            const modalCategory = document.getElementById('modalCategory');
+            const modalTitle = document.getElementById('modalTitle');
+            const modalBody = document.getElementById('modalBody');
+
+            modalCategory.textContent = `📋 ${record.specialty}`;
+            modalTitle.textContent = record.title;
+
+            let contentHTML = `<div style="margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-gray);">
+                <strong>Record ID:</strong> ${record.id}
+            </div>`;
+
+            Object.entries(record.fullContent).forEach(([key, value]) => {
+                const title = key.replace(/([A-Z])/g, ' $1').trim();
+                contentHTML += `
+                    <div class="modal-section">
+                        <h3>${title}</h3>
+                        <p>${value.replace(/\n/g, '<br>')}</p>
+                    </div>
+                `;
+            });
+
+            modalBody.innerHTML = contentHTML;
+            modal.classList.add('show');
+        }
+
+        // Close modal
+        function closeModal() {
+            const modal = document.getElementById('modal');
+            modal.classList.remove('show');
+        }
+
+        // Close modal when clicking outside
+        window.onclick = (event) => {
+            const modal = document.getElementById('modal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

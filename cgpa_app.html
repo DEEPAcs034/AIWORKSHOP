@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CGPA Calculator - Engineering Students</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-color: #667eea;
+            --primary-dark: #5568d3;
+            --secondary-color: #764ba2;
+            --success-color: #10b981;
+            --danger-color: #ef4444;
+            --warning-color: #f59e0b;
+            --light-bg: #f9fafb;
+            --border-color: #e5e7eb;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.95;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .card-title {
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title::before {
+            content: '';
+            display: block;
+            width: 4px;
+            height: 30px;
+            background: var(--primary-color);
+            border-radius: 2px;
+        }
+
+        /* Form Styles */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        input,
+        select {
+            padding: 12px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+        
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow);
+        }
+
+        .btn-secondary {
+            background: var(--light-bg);
+            color: var(--text-dark);
+            border: 2px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--border-color);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 0.875rem;
+            border-radius: 6px;
+        }
+
+        .btn-edit {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-delete {
+            background: var(--danger-color);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #dc2626;
+        }
+
+        /* Table Styles */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        thead {
+            background: var(--light-bg);
+        }
+
+        th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-dark);
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        tbody tr {
+            transition: background 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: var(--light-bg);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        /* Stats Section */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-box {
+            background: white;
+            color: var(--text-dark);
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .stat-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+        }
+
+        .stat-box.sgpa::before {
+            background: linear-gradient(90deg, #667eea, #764ba2);
+        }
+
+        .stat-box.sgpa {
+            border-color: #e0e7ff;
+        }
+
+        .stat-box.credits::before {
+            background: linear-gradient(90deg, #10b981, #059669);
+        }
+
+        .stat-box.credits {
+            border-color: #d1fae5;
+        }
+
+        .stat-box.cgpa::before {
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+        }
+
+        .stat-box.cgpa {
+            border-color: #fed7aa;
+        }
+
+        .stat-box.subjects::before {
+            background: linear-gradient(90deg, #ec4899, #db2777);
+        }
+
+        .stat-box.subjects {
+            border-color: #fbcfe8;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--text-light);
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600;
+        }
+
+        .stat-value {
+            font-size: 3rem;
+            font-weight: 700;
+            line-height: 1;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-box.credits .stat-value {
+            background: linear-gradient(135deg, #10b981, #059669);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-box.cgpa .stat-value {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-box.subjects .stat-value {
+            background: linear-gradient(135deg, #ec4899, #db2777);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        /* CGPA Projection Styles */
+        .projection-container {
+            background: var(--light-bg);
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .projection-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .projection-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .projection-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+            margin-bottom: 5px;
+        }
+
+        .projection-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        /* Grade Badge Styles */
+        .grade-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .grade-O { background: #dbeafe; color: #1e40af; }
+        .grade-Aplus { background: #dcfce7; color: #166534; }
+        .grade-A { background: #dbeafe; color: #1e40af; }
+        .grade-Bplus { background: #fed7aa; color: #92400e; }
+        .grade-B { background: #fed7aa; color: #92400e; }
+        .grade-C { background: #fecaca; color: #991b1b; }
+        .grade-RA { background: #f3f4f6; color: #374151; }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--text-light);
+        }
+
+        .empty-state p {
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        /* Grade Mapping Legend */
+        .grade-legend {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .grade-item {
+            text-align: center;
+            padding: 10px;
+            background: var(--light-bg);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        .grade-item strong {
+            display: block;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: var(--shadow-lg);
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        .close-btn {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text-light);
+            background: none;
+            border: none;
+            padding: 0;
+        }
+
+        .close-btn:hover {
+            color: var(--text-dark);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn-primary {
+                flex: none;
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 15px;
+            }
+
+            .stat-value {
+                font-size: 2.2rem;
+            }
+
+            .grade-legend {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn-small {
+                width: 100%;
+            }
+
+            table {
+                font-size: 0.9rem;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            header h1 {
+                font-size: 1.5rem;
+            }
+
+            header p {
+                font-size: 0.95rem;
+            }
+
+            .card {
+                padding: 15px;
+                margin-bottom: 20px;
+            }
+
+            .card-title {
+                font-size: 1.2rem;
+                margin-bottom: 15px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .stat-box {
+                padding: 20px;
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+
+            .stat-icon {
+                font-size: 1.5rem;
+            }
+
+            .grade-legend {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .success-message {
+            background: var(--success-color);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .no-data-message {
+            text-align: center;
+            color: var(--text-light);
+            padding: 30px;
+            font-size: 1.1rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 CGPA Calculator</h1>
+            <p>Engineering Students - Semester & Cumulative GPA Tracker</p>
+        </header>
+
+        <!-- Stats Section -->
+        <div class="stats-grid">
+            <div class="stat-box sgpa">
+                <div class="stat-icon">📊</div>
+                <div class="stat-label">Current SGPA</div>
+                <div class="stat-value" id="sgpaDisplay">0.00</div>
+            </div>
+            <div class="stat-box credits">
+                <div class="stat-icon">📚</div>
+                <div class="stat-label">Total Credits</div>
+                <div class="stat-value" id="totalCreditsDisplay">0</div>
+            </div>
+            <div class="stat-box cgpa">
+                <div class="stat-icon">🎯</div>
+                <div class="stat-label">Projected CGPA</div>
+                <div class="stat-value" id="projectedCGPADisplay">0.00</div>
+            </div>
+            <div class="stat-box subjects">
+                <div class="stat-icon">✨</div>
+                <div class="stat-label">Subjects Added</div>
+                <div class="stat-value" id="subjectCountDisplay">0</div>
+            </div>
+        </div>
+
+        <!-- Add Subject Card -->
+        <div class="card">
+            <div class="card-title">Add Subject</div>
+            <div id="successMessage"></div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="subjectName">Subject Name</label>
+                    <input type="text" id="subjectName" placeholder="e.g., Data Structures">
+                </div>
+                <div class="form-group">
+                    <label for="credits">Credits</label>
+                    <input type="number" id="credits" placeholder="e.g., 4" min="1" max="5">
+                </div>
+                <div class="form-group">
+                    <label for="grade">Grade</label>
+                    <select id="grade">
+                        <option value="">Select Grade</option>
+                        <option value="10">O (10)</option>
+                        <option value="9">A+ (9)</option>
+                        <option value="8">A (8)</option>
+                        <option value="7">B+ (7)</option>
+                        <option value="6">B (6)</option>
+                        <option value="5">C (5)</option>
+                        <option value="0">RA (0)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="addSubject()">Add Subject</button>
+                <button class="btn-secondary" onclick="resetForm()">Reset Form</button>
+                <button class="btn-secondary" onclick="clearAllData()" style="background: #fee2e2; border-color: var(--danger-color); color: var(--danger-color);">Clear All Data</button>
+            </div>
+
+            <!-- Grade Legend -->
+            <div class="grade-legend">
+                <div class="grade-item"><strong>O</strong> Outstanding (10)</div>
+                <div class="grade-item"><strong>A+</strong> Excellent (9)</div>
+                <div class="grade-item"><strong>A</strong> Very Good (8)</div>
+                <div class="grade-item"><strong>B+</strong> Good (7)</div>
+                <div class="grade-item"><strong>B</strong> Satisfactory (6)</div>
+                <div class="grade-item"><strong>C</strong> Acceptable (5)</div>
+                <div class="grade-item"><strong>RA</strong> Reassessment (0)</div>
+            </div>
+        </div>
+
+        <!-- Subjects Table Card -->
+        <div class="card">
+            <div class="card-title">Semester Subjects</div>
+            <div class="table-container">
+                <table id="subjectsTable">
+                    <thead>
+                        <tr>
+                            <th>Subject Name</th>
+                            <th>Credits</th>
+                            <th>Grade</th>
+                            <th>Points</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                    </tbody>
+                </table>
+            </div>
+            <div id="emptyMessage" class="no-data-message">No subjects added yet. Add a subject to get started!</div>
+        </div>
+
+        <!-- CGPA Projection Card -->
+        <div class="card">
+            <div class="card-title">CGPA Projection</div>
+            <p style="color: var(--text-light); margin-bottom: 20px;">Estimate your cumulative GPA with different future semester scenarios.</p>
+            
+            <div class="projection-container">
+                <h3 style="margin-bottom: 15px; color: var(--text-dark);">Future Semester Projection</h3>
+                <div class="projection-row">
+                    <div class="form-group">
+                        <label for="futureCredit">Future Semester Credits</label>
+                        <input type="number" id="futureCredit" placeholder="e.g., 20" value="20" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label for="futureSGPA">Expected SGPA (Next Semester)</label>
+                        <input type="number" id="futureSGPA" placeholder="e.g., 8.5" value="8.5" step="0.1" min="0" max="10">
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="calculateProjection()" style="width: 100%; max-width: none;">Calculate Projection</button>
+
+                <div class="projection-row" style="margin-top: 20px;">
+                    <div class="projection-item">
+                        <div class="projection-label">Total Credits (Projected)</div>
+                        <div class="projection-value" id="projectedCredits">0</div>
+                    </div>
+                    <div class="projection-item">
+                        <div class="projection-label">Projected CGPA</div>
+                        <div class="projection-value" id="projectedCGPA">0.00</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Modal -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Subject</h2>
+                <button class="close-btn" onclick="closeEditModal()">&times;</button>
+            </div>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="editSubjectName">Subject Name</label>
+                    <input type="text" id="editSubjectName">
+                </div>
+                <div class="form-group">
+                    <label for="editCredits">Credits</label>
+                    <input type="number" id="editCredits" min="1" max="5">
+                </div>
+                <div class="form-group">
+                    <label for="editGrade">Grade</label>
+                    <select id="editGrade">
+                        <option value="">Select Grade</option>
+                        <option value="10">O (10)</option>
+                        <option value="9">A+ (9)</option>
+                        <option value="8">A (8)</option>
+                        <option value="7">B+ (7)</option>
+                        <option value="6">B (6)</option>
+                        <option value="5">C (5)</option>
+                        <option value="0">RA (0)</option>
+                    </select>
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn-primary" onclick="saveEdit()">Save Changes</button>
+                <button class="btn-secondary" onclick="closeEditModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Grade mapping
+        const gradeMap = {
+            '10': 'O',
+            '9': 'A+',
+            '8': 'A',
+            '7': 'B+',
+            '6': 'B',
+            '5': 'C',
+            '0': 'RA'
+        };
+
+        // Dummy data
+        const dummyData = [
+            { id: 1, name: 'Data Structures', credits: 4, grade: 9 },
+            { id: 2, name: 'Database Management', credits: 4, grade: 8 },
+            { id: 3, name: 'Web Development', credits: 3, grade: 9 },
+            { id: 4, name: 'Operating Systems', credits: 4, grade: 7 },
+            { id: 5, name: 'Computer Networks', credits: 3, grade: 8 },
+            { id: 6, name: 'Software Engineering', credits: 4, grade: 8 }
+        ];
+
+        let subjects = [];
+        let editingId = null;
+        let nextId = 7;
+
+        // Initialize app
+        function init() {
+            loadData();
+            if (subjects.length === 0) {
+                subjects = JSON.parse(JSON.stringify(dummyData));
+                saveData();
+            }
+            renderTable();
+            calculateSGPA();
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('cgpaData', JSON.stringify(subjects));
+        }
+
+        // Load data from localStorage
+        function loadData() {
+            const data = localStorage.getItem('cgpaData');
+            subjects = data ? JSON.parse(data) : [];
+            nextId = subjects.length > 0 ? Math.max(...subjects.map(s => s.id)) + 1 : 7;
+        }
+
+        // Add subject
+        function addSubject() {
+            const name = document.getElementById('subjectName').value.trim();
+            const credits = parseInt(document.getElementById('credits').value);
+            const grade = parseInt(document.getElementById('grade').value);
+
+            if (!name) {
+                alert('Please enter subject name');
+                return;
+            }
+            if (!credits || credits < 1 || credits > 5) {
+                alert('Please enter valid credits (1-5)');
+                return;
+            }
+            if (!grade && grade !== 0) {
+                alert('Please select a grade');
+                return;
+            }
+
+            subjects.push({ id: nextId++, name, credits, grade });
+            saveData();
+            renderTable();
+            calculateSGPA();
+            resetForm();
+            showSuccess('Subject added successfully!');
+        }
+
+        // Edit subject
+        function editSubject(id) {
+            const subject = subjects.find(s => s.id === id);
+            if (!subject) return;
+
+            editingId = id;
+            document.getElementById('editSubjectName').value = subject.name;
+            document.getElementById('editCredits').value = subject.credits;
+            document.getElementById('editGrade').value = subject.grade;
+            document.getElementById('editModal').classList.add('show');
+        }
+
+        // Save edit
+        function saveEdit() {
+            const name = document.getElementById('editSubjectName').value.trim();
+            const credits = parseInt(document.getElementById('editCredits').value);
+            const grade = parseInt(document.getElementById('editGrade').value);
+
+            if (!name) {
+                alert('Please enter subject name');
+                return;
+            }
+            if (!credits || credits < 1 || credits > 5) {
+                alert('Please enter valid credits (1-5)');
+                return;
+            }
+            if (!grade && grade !== 0) {
+                alert('Please select a grade');
+                return;
+            }
+
+            const subject = subjects.find(s => s.id === editingId);
+            if (subject) {
+                subject.name = name;
+                subject.credits = credits;
+                subject.grade = grade;
+                saveData();
+                renderTable();
+                calculateSGPA();
+                closeEditModal();
+                showSuccess('Subject updated successfully!');
+            }
+        }
+
+        // Delete subject
+        function deleteSubject(id) {
+            if (confirm('Are you sure you want to delete this subject?')) {
+                subjects = subjects.filter(s => s.id !== id);
+                saveData();
+                renderTable();
+                calculateSGPA();
+                showSuccess('Subject deleted successfully!');
+            }
+        }
+
+        // Close edit modal
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('show');
+            editingId = null;
+        }
+
+        // Render table
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            const emptyMsg = document.getElementById('emptyMessage');
+            const table = document.getElementById('subjectsTable');
+
+            tbody.innerHTML = '';
+
+            if (subjects.length === 0) {
+                table.style.display = 'none';
+                emptyMsg.style.display = 'block';
+                return;
+            }
+
+            table.style.display = 'table';
+            emptyMsg.style.display = 'none';
+
+            subjects.forEach(subject => {
+                const points = subject.credits * subject.grade;
+                const gradeLabel = gradeMap[subject.grade.toString()] || 'N/A';
+                const gradeBadgeClass = `grade-${gradeLabel.replace('+', 'plus')}`;
+
+                const row = `
+                    <tr>
+                        <td><strong>${subject.name}</strong></td>
+                        <td>${subject.credits}</td>
+                        <td><span class="grade-badge ${gradeBadgeClass}">${gradeLabel}</span></td>
+                        <td>${points}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-small btn-edit" onclick="editSubject(${subject.id})">Edit</button>
+                                <button class="btn-small btn-delete" onclick="deleteSubject(${subject.id})">Delete</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                tbody.innerHTML += row;
+            });
+        }
+
+        // Calculate SGPA
+        function calculateSGPA() {
+            if (subjects.length === 0) {
+                document.getElementById('sgpaDisplay').textContent = '0.00';
+                document.getElementById('totalCreditsDisplay').textContent = '0';
+                document.getElementById('projectedCGPADisplay').textContent = '0.00';
+                document.getElementById('subjectCountDisplay').textContent = '0';
+                return;
+            }
+
+            const totalPoints = subjects.reduce((sum, s) => sum + (s.credits * s.grade), 0);
+            const totalCredits = subjects.reduce((sum, s) => sum + s.credits, 0);
+            const sgpa = totalCredits > 0 ? (totalPoints / totalCredits).toFixed(2) : '0.00';
+
+            document.getElementById('sgpaDisplay').textContent = sgpa;
+            document.getElementById('totalCreditsDisplay').textContent = totalCredits;
+            document.getElementById('projectedCGPADisplay').textContent = sgpa; // Initial CGPA = current SGPA
+            document.getElementById('subjectCountDisplay').textContent = subjects.length;
+        }
+
+        // Calculate projection
+        function calculateProjection() {
+            const futureCredit = parseInt(document.getElementById('futureCredit').value);
+            const futureSGPA = parseFloat(document.getElementById('futureSGPA').value);
+
+            if (!futureCredit || futureCredit < 1) {
+                alert('Please enter valid future credits');
+                return;
+            }
+            if (!futureSGPA || futureSGPA < 0 || futureSGPA > 10) {
+                alert('Please enter valid SGPA (0-10)');
+                return;
+            }
+
+            const currentTotalPoints = subjects.reduce((sum, s) => sum + (s.credits * s.grade), 0);
+            const currentTotalCredits = subjects.reduce((sum, s) => sum + s.credits, 0);
+            const futurePoints = futureCredit * futureSGPA;
+            const projectedCredits = currentTotalCredits + futureCredit;
+            const projectedCGPA = projectedCredits > 0 
+                ? ((currentTotalPoints + futurePoints) / projectedCredits).toFixed(2)
+                : '0.00';
+
+            document.getElementById('projectedCredits').textContent = projectedCredits;
+            document.getElementById('projectedCGPA').textContent = projectedCGPA;
+            document.getElementById('projectedCGPADisplay').textContent = projectedCGPA;
+            showSuccess('CGPA projection calculated!');
+        }
+
+        // Reset form
+        function resetForm() {
+            document.getElementById('subjectName').value = '';
+            document.getElementById('credits').value = '';
+            document.getElementById('grade').value = '';
+            document.getElementById('subjectName').focus();
+        }
+
+        // Clear all data
+        function clearAllData() {
+            if (confirm('Are you sure you want to clear all data? This cannot be undone.')) {
+                subjects = [];
+                saveData();
+                renderTable();
+                calculateSGPA();
+                resetForm();
+                showSuccess('All data cleared!');
+            }
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            const msgDiv = document.getElementById('successMessage');
+            msgDiv.innerHTML = `<div class="success-message">${message}</div>`;
+            setTimeout(() => {
+                msgDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target === modal) {
+                closeEditModal();
+            }
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
